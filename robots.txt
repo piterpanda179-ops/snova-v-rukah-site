@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://piterpanda179-ops.github.io/snova-v-rukah-site/sitemap.xml
