@@ -212,6 +212,9 @@ main.contrast{--ink:#061d16;--rule:#163e33;--soft:#fff}main.plain-art .board,mai
 @media print{main .bottom-nav{display:none!important}.bottom-nav+section{padding-bottom:0}}
 .animated .piece-14>g,.animated .piece-17>g{animation:sail 4.5s ease-in-out infinite alternate}.animated .piece-15>g,.animated .piece-7>g{animation:sail 6s ease-in-out infinite alternate-reverse}.animated .piece-12>g,.animated .piece-11>g{animation:island-breathe 5s ease-in-out infinite alternate;transform-origin:40px 56px}@keyframes island-breathe{to{transform:scale(1.025,.965)}}
 .chapter-banner{position:relative;min-height:138px;border-radius:20px;background-position:center;background-size:cover;color:white;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:18px;text-align:left;overflow:hidden}.chapter-banner b{font-size:1.45em;line-height:1.12}.chapter-banner svg{position:absolute;right:12px;top:6px;width:76px;height:76px}.chapter-banner small{color:#fff}.chapter-map button{display:flex;align-items:center;gap:6px;text-align:left}.chapter-map svg{width:42px;height:42px;flex:none}.chapter-map button[aria-pressed=true]{outline:3px solid #358568}.day-totals{text-align:left}.day-totals ol{padding-left:24px}.day-totals li{margin:.6em 0}.plain-art .chapter-banner,.contrast .chapter-banner{background:#23493c!important}.plain-art .chapter-banner svg,.plain-art .chapter-map svg{display:none}
+.day-greeting{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:12px 0}.day-greeting h1{margin:0;overflow-wrap:anywhere}.day-card.release-hero{background:linear-gradient(125deg,#e1f3e7,#f6f3d8);color:#173e34;text-align:left;display:block;overflow:visible}.day-card.release-hero p{max-width:100%}.day-meter{display:flex;align-items:center;gap:12px;margin:.8em 0}.day-meter progress{flex:1;max-width:190px;accent-color:#28765f}.day-steps{padding-left:1.6em}.day-steps li{margin:.65em 0}.day-steps small,.day-steps b,.day-steps span,.favorite-entry small,.streak-result strong{display:block}.streak-badge,.streak-result{display:inline-flex;align-items:center;gap:8px}.streak-badge{padding:3px 10px;background:#fff1ce;color:#5f3b15;border-radius:20px;font-weight:700}.flame{width:28px;height:33px;display:block;flex:none}.streak-result{background:#fff3d5;color:#613719;padding:10px 15px;border-radius:18px;margin:10px auto;text-align:left}.streak-result .flame{width:43px;height:49px;transform-origin:center bottom}.first-flame .flame{animation:svr-kindle .85s ease-out}.again-flame .flame{animation:svr-glow .42s ease-out}.motion1 .streak-result .flame{animation:svr-glow .2s ease-out}.motion2 .streak-result .flame{animation:none}@keyframes svr-kindle{0%{transform:scale(.58) rotate(-7deg);opacity:.3}65%{transform:scale(1.08) rotate(3deg)}100%{transform:scale(1);opacity:1}}@keyframes svr-glow{from{opacity:.64}to{opacity:1}}@media(prefers-reduced-motion:reduce){main .streak-result .flame{animation:none!important}}
+.catalog-tile{min-width:0;display:flex;flex-direction:column;align-items:stretch;border-radius:18px;background:var(--card,#fff)}.catalog-tile>.card{width:100%;flex:1}.favorite-toggle{align-self:start;margin:4px 8px 8px}.favorite-toggle span{font-size:1.25em}.favorite-entry{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid #9fb7ad}.favorite-entry .icon{width:54px;height:54px}.favorite-entry button{margin:0}.profile-intro,.welcome,.week-card,.week-finding{overflow-wrap:anywhere}.week-days{display:flex;flex-wrap:wrap;gap:5px}.week-day{flex:1 0 var(--hit,48px);max-width:80px;min-height:var(--hit);padding:6px 2px;display:flex;align-items:center;flex-direction:column}.week-day b{font-size:1.15em}.week-day.visited{background:#ceead6;color:#193e31}.week-day[aria-current]{outline:2px solid currentColor;outline-offset:-2px}.week-day:disabled{opacity:.55}.week-card,.week-finding,.day-card{margin-bottom:12px}.day-card small,.week-finding>small,.profile-intro>small,.week-card>small{font-weight:750;letter-spacing:.025em}.dark-theme .day-card.release-hero{background:#233b33;color:#f3f4e4}.dark-theme .catalog-tile{background:#20352e}.contrast .day-card.release-hero,.contrast .streak-result,.contrast .streak-badge{background:#fff;color:#111;border:2px solid #111}.day-card details>summary,.profile-intro button,.week-days button{min-height:var(--hit,48px)}
+.week-days{display:grid;grid-template-columns:repeat(7,minmax(48px,1fr));gap:4px;overflow-x:auto;padding:3px 2px 6px}.week-days .week-day{border-radius:14px;max-width:none;min-width:var(--hit,48px);font-size:.95em}.large .week-days,.simple .week-days{grid-template-columns:repeat(7,minmax(var(--hit,64px),1fr))}.week-day small{font-weight:700}.week-day span{height:1.15em}.week-finding p{margin:.45em 0}.week-finding h2,.week-card h2{margin:.25em 0}.day-setup details{margin-top:.7em}@media(min-width:370px) and (max-width:440px){main .week-card{padding-inline:12px}.week-days{gap:2px}}main .demo-banner{font-size:.9em;padding:6px 10px}main .demo-banner button{font-size:.92em}
 </style><!-- Fluent Emoji artwork:     MIT License
 
     Copyright (c) Microsoft Corporation.
@@ -367,12 +370,13 @@ const browserDemo=window.SVR_BROWSER_DEMO===true&&!native;
 const webKey=k=>(browserDemo?'svr2-web-':'svr2-')+k;
 const browserRecords=new Map();
 let browserStorage=true;
+const lastRead=new Map();
 if(browserDemo){try{localStorage.setItem(webKey('probe'),'1');localStorage.removeItem(webKey('probe'))}catch{browserStorage=false}}
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const id=()=>native?Device.id():crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-const fresh=()=>({schema:3,prefs:{},minutes:5,priorities:[],precision:[],awards:[],awardDates:{},paintings:{},rows:[],sessions:[],goals:[],allowed:tasks.map((_,i)=>i),zone:[0,0,100,100],hand:0,level:0,versions:[],tests:[],routes:{}});
-function get(k,fallback){let text=native?Device.get(k):browserStorage?localStorage.getItem(webKey(k)):browserRecords.get(k);return text?JSON.parse(text):fallback}
-function put(k,data){try{let text=data===null?'':JSON.stringify(data);if(native)return Device.put(k,text);if(browserStorage)localStorage.setItem(webKey(k),text);else browserRecords.set(k,text);return true}catch{return false}}
+const fresh=()=>({schema:3,name:'',welcome:'new',favorites:[],prefs:{},minutes:5,priorities:[],precision:[],awards:[],awardDates:{},paintings:{},rows:[],sessions:[],goals:[],allowed:tasks.map((_,i)=>i),zone:[0,0,100,100],hand:0,level:0,versions:[],tests:[],routes:{}});
+function get(k,fallback){let text=native?Device.get(k):browserStorage?localStorage.getItem(webKey(k)):browserRecords.get(k);if(!native&&browserStorage)lastRead.set(k,text);return text?JSON.parse(text):fallback}
+function put(k,data){try{let text=data===null?'':JSON.stringify(data);if(native)return Device.put(k,text);if(browserStorage){if(lastRead.has(k)&&lastRead.get(k)!==localStorage.getItem(webKey(k)))return false;localStorage.setItem(webKey(k),text);lastRead.set(k,text)}else browserRecords.set(k,text);return true}catch{return false}}
 function save(){saved=put(key,profile);return saved}
 function csv(rows){return '\uFEFF'+rows.map(row=>row.map(v=>{let t=String(v??'');if(typeof v==='string'&&/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'}).join(';')).join('\r\n')}
 function file(name,type,text){if(native){Device.save(name,type,text);return}let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
@@ -529,7 +533,7 @@ function openLinkedGame(){
  if(!browserDemo)return;
  const match=/^#game-(\d+)(?:-(\d+))?$/.exec(location.hash);
  if(match&&gameIds.includes(+match[1])&&allowed(+match[1]))setup([+match[1]],null,null,'free',match[2]?cap(+match[2]-1,0,9):null);
- else if(location.hash==='#example-program'){enterDemo();if(!routeForToday())acceptRoute();program()}
+  else if(location.hash==='#example-program'){enterDemo();if(!routeForToday())acceptRoute();today()}
  else if(location.hash==='#example-progress'){enterDemo();progressPage()}
  else if(location.hash==='#example-island'){enterDemo();islandPage()}
 }
@@ -591,6 +595,8 @@ let assessment=null, assessmentDraft=null, practice=false;
 function load(){
  const old=get(key,{});
   profile={...fresh(),...old};
+  if(old.schema&&!old.welcome)profile.welcome='offer';
+  if(profile.rows.some(r=>r.startDay==null)){migrateCompletionDays();save()}
   if(old.schema!==3){profile.allowed=[...new Set([...profile.allowed,...dailyIds])];profile.schema=3}
   if(demo&&native){
    for(const test of profile.tests)if(test.name==='Демонстрационный замер')for(const item of test.items)for(const a of item.attempts)a.input='touch';
@@ -600,7 +606,7 @@ function load(){
  for(const session of profile.sessions)if(session.state==='Идёт')session.state='Прервано';
  level=profile.level;hand=profile.hand;saved=true;custom=[];resetFilters();resetProgress();
 }
-function boot(){try{deviceId=get('h:device',null)||id();put('h:device',deviceId);load();page()}catch{main.innerHTML='<article class="warn">Не удалось прочитать локальное хранилище. Данные не изменены.</article>'}}
+function boot(){try{deviceId=get('h:device',null)||id();put('h:device',deviceId);load();if(profile.welcome==='new'&&!(browserDemo&&location.hash))namePage(true);else page()}catch{main.innerHTML='<article class="warn">Не удалось прочитать локальное хранилище. Данные не изменены.</article>'}}
 let screen=0;
 function view(body,tab=-1){
  screen=tab;
@@ -615,6 +621,8 @@ function gamesPage(){
  view(`<div class="release-title"><small>Свободное занятие</small><h1>Игровые режимы</h1><p>${browserDemo?'Используйте левую кнопку мыши. Escape ставит игру на паузу.':'Ведите объекты одним пальцем. В каждой игре можно сделать паузу.'}</p></div><div class="cards modes">${tasks.slice(31,51).map((t,i)=>`<button class="card" ${allowed(i+31)?'':'disabled'} onclick="setup([${i+31}])">${icon(i+31)}<span class="circle">↗</span><div><h3>${t[0]}</h3><p>${t[1]}</p></div></button>`).join('')}</div><details class="record warmup"><summary>Разминка · 31 базовое упражнение и конструктор</summary><div id="filter" class="tabs"></div><p id="plan"></p><div class="cards basic"></div></details>`,1);
   $('.modes').insertAdjacentHTML('beforebegin',`<h2>Повседневная жизнь</h2><div class="cards modes daily">${dailyIds.map(i=>`<button class="card" ${allowed(i)?'':'disabled'} onclick="setup([${i}])">${icon(i)}<span class="circle">↗</span><div><h3>${tasks[i][0]}</h3><p>${tasks[i][1]}</p></div></button>`).join('')}</div><h2>Сюжетные игры</h2>`);
   cards();
+  const catalogOrder=[...dailyIds,...gameIds.filter(i=>i<51)];
+  for(const [j,card] of [...document.querySelectorAll('.modes .card')].entries()){const wrapper=document.createElement('div');wrapper.className='catalog-tile';card.replaceWith(wrapper);wrapper.appendChild(card);wrapper.insertAdjacentHTML('beforeend',favoriteButton(catalogOrder[j]))}
 }
 function cards(){
  $('#filter').innerHTML=groups.map((s,i)=>`<button class="${group===i?'on':''}" onclick="group=${i};cards()">${s}</button>`).join('');
@@ -632,7 +640,8 @@ function setup(indices,plan=null,test=null,mode='free',chapter=null){
    item.chapter=item.chapter??chapter??nextChapter(item.idx,item.hand);
    if(!plan)item.level=chapterState(item.idx,item.hand).level??(profile.rows.find(r=>r.hand===item.hand&&r.idx===item.idx)?.level??0);
   }
- planUsed=plan;assessment=test;trainingMode=mode;session=null;practice=false;run=null;
+  planUsed=plan;assessment=test;trainingMode=mode;session=null;practice=false;run=null;
+  if(plan?.dateId!=null)return renderDaySetup();
  view(`<div class="panel setup"><button onclick="${test?'testPage()':plan?'program()':'gamesPage()'}">← Назад</button><article class="center">${icon(q[0])}<h1>${test?test.name:plan?html(plan.name):q.length===1?tasks[q[0]][0]:'Занятие'}</h1><p>${q.length===1?tasks[q[0]][1]:q.map(i=>tasks[i][0]).join(' → ')}</p>${plan?'':settings(hand,test?null:level)}${test?`<label class="field">Что хочется тренировать?<select id="focus"><option value="-1">Подобрать по замерам</option>${probes.map(p=>`<option value="${p.id}" ${profile.focus===p.id?'selected':''}>${p.name}</option>`).join('')}</select></label>`:''}${wellnessFields('Перед началом')}<p class="tiny">${safe}</p>${btn('Начать →','launch()')}</article></div>`);
 }
 function wellnessFields(title){return `<h3>${title}</h3><div class="formrow"><label class="field">Боль, 0–10<select id="pain">${wellnessOptions()}</select></label><label class="field">Усталость, 0–10<select id="fatigue">${wellnessOptions()}</select></label></div><details class="record"><summary>Добавить комментарий</summary><label class="field">Ощущения<textarea id="well-note" maxlength="500"></textarea></label></details>`}
@@ -640,6 +649,7 @@ function wellnessOptions(){return '<option value="-1">Не отмечено</opt
 function wellness(){return {pain:+$('#pain').value,fatigue:+$('#fatigue').value,note:$('#well-note').value.trim()}}
 function launch(trial=false){
   const pre=wellness();
+  if(planUsed?.dateId!=null)return launchDay(trial,pre);
   if(planUsed&&pre.pain<=0&&pre.fatigue>=6&&queue.filter(i=>gameIds.includes(i.idx)).length>2){
    if(confirm('Отмечена усталость. Сократить занятие до двух игр?')){const chosen=queue.filter(i=>gameIds.includes(i.idx));queue=queue.filter(i=>!gameIds.includes(i.idx)||i===chosen[0]||i===chosen.at(-1));planUsed={...planUsed,minutes:Math.min(3,planUsed.minutes||profile.minutes),items:copy(queue)}}
   }
@@ -647,7 +657,7 @@ function launch(trial=false){
   session.mode=planUsed?(trainingMode==='calm'?'calm':'personal'):$('#mode')?.value||trainingMode;
   if(planUsed){session.planDay=planUsed.day;session.cycle=planUsed.cycle||planUsed.anchor}
   if(planUsed)session.lineup=queue.filter(i=>gameIds.includes(i.idx)).map(i=>({idx:i.idx,chapter:i.chapter}));
- if(!trial||pre.pain>0)profile.sessions.unshift(session);
+  session.dateId=dayNumber(session.time);if(!trial||pre.pain>0)profile.sessions.unshift(session);
  if(pre.pain>0){save();alert('Занятие не началось из-за отметки боли.');return backHome()}
   if(!planUsed){hand=session.hand;level=assessment?profile.level:+$('#level').value;queue.forEach(x=>Object.assign(x,{hand,level:assessment?0:level}));if(!trial){profile.level=level;profile.hand=hand}if(assessment)profile.focus=+$('#focus').value}
  if(!assessment){
@@ -666,8 +676,10 @@ function testStep(){
  view(`<article class="panel center"><small>Контрольное задание ${position+1} из ${queue.length}</small>${icon(queue[position].idx)}<h1>${task[0]}</h1><p>${task[1]}</p><p>После необязательной пробной попытки запишем до трёх попыток. Пропуск останется без оценки.</p>${btn('Начать замер','begin()')}${light('Пробная попытка','begin(true)')}${light('Пропустить','nextTest()')}${light('Завершить тест','endSession(false)')}</article>`);
 }
 function begin(isPractice=false){
+ if(live)return;
  const item=queue[position];practice=isPractice;
- run={...item,id:id(),sid,time:Date.now(),part:position+1,done:0,miss:0,pauses:0,ms:0,attempts:[],feel:3,goal:practice?1:assessment?3:item.n,device:deviceKey(),engine:version,zone:[...profile.zone],early:true,test:!!assessment,input:planUsed?.input||''};
+  run={...item,id:id(),sid,time:Date.now(),part:position+1,done:0,miss:0,pauses:0,ms:0,attempts:[],feel:3,goal:practice?1:assessment?3:item.n,device:deviceKey(),engine:version,zone:[...profile.zone],early:true,test:!!assessment,input:planUsed?.input||''};
+  run.startDay=dayNumber(run.time);
   if(run.idx===54||run.idx===59)run.goal=practice?1:phrase(run).length;
   if(storyOf(run)){
    const state=chapterState(run.idx,run.hand),same=!practice&&state.chapter===run.chapter&&state.level===run.level&&state.offset>0;
@@ -677,17 +689,18 @@ function begin(isPractice=false){
    if(picked!=null)run.painting=picked;
    if(!practice)rememberChapter(run,false);
   }else if(run.idx===61)run.painting=selectedPainting(run.level);
+  if(session.steps&&!practice){const prior=profile.rows.find(r=>r.sid===sid&&r.part===position+1&&r.idx===item.idx&&r.chapter===item.chapter&&r.early);if(prior){run={...copy(prior),early:true,cause:'',pauses:prior.pauses+1};if(storyOf(run))rememberChapter(run,false)}else if(storyOf(run)){run.offset=0;run.goal=storyGoal(run);rememberChapter(run,false)}}
   if(practice)run.limit=0;
  finished=false;play();
 }
 function deviceKey(){return `${Math.round(innerWidth/8)*8}×${Math.round(innerHeight/8)*8}@${devicePixelRatio} · ${deviceId.slice(0,8)}`}
 function upsert(){if(assessment||practice)return true;let k=profile.rows.findIndex(r=>r.id===run.id),row=copy(run);row.sec=Math.round(row.ms/100)/10;if(k<0)profile.rows.unshift(row);else profile.rows[k]=row;return save()}
-function markProgress(ms){if(!run||finished||assessment)return;const value=run.ms;run.ms=ms;upsert();run.ms=value}
+function markProgress(ms){if(!run||finished||assessment||practice)return;const value=run.ms,budget=session.activeMs;run.ms=ms;if(session.budgetMs)session.activeMs=budget+Math.max(0,ms-value);upsert();run.ms=value;session.activeMs=budget}
 function finish(early,cause=''){
  if(!run||finished)return;
  stop();finished=true;run.early=early;run.cause=cause;run.sec=Math.round(run.ms/100)/10;
- if(cause==='Боль'){run.feel=2;session.painStop=true;session.state='Прервано';if(!profile.sessions.includes(session))profile.sessions.unshift(session);save();upsert();return endSession(false)}
-  if(practice&&!assessment){if(profile.sessions.includes(session))return planStep();return setup(queue.map(x=>x.idx),planUsed,null,session.mode,run.chapter)}
+  if(cause==='Боль'){run.feel=2;session.painStop=true;session.painDay=dayNumber(Date.now());session.state='Прервано';if(!profile.sessions.includes(session))profile.sessions.unshift(session);upsert();return endSession(false)}
+  if(practice&&!assessment){if(profile.sessions.includes(session))return planStep();if(planUsed?.dateId!=null)return prepareDay(trainingMode==='calm');return setup(queue.map(x=>x.idx),planUsed,null,session.mode,run.chapter)}
  if(assessment){
   if(cause==='Боль')return endSession(false);
   if(practice)return testStep();
@@ -695,12 +708,21 @@ function finish(early,cause=''){
   return endSession(false);
  }
   if(!early&&run.idx===61&&run.painting!=null&&!latestPain(session))recordPainting(run);
-  rememberChapter(run,!early);upsert();
- if(cause==='Пропущено'&&position+1<queue.length){session.skipped=true;position++;return planStep()}
- view(`<div class="panel"><article class="center">${icon(run.idx)}<h1>${early?'Игра остановлена':tasks[run.idx][0]+' — готово!'}</h1><p>${html(cause)}</p><div class="results">${run.done} / ${total(run)} · ${dur(run.sec)}</div>${btn(queue.length>position+1&&!early?'Далее →':'К итогам →','afterGame()')}${!early?light('Завершить занятие','endSession(false)'):''}</article></div>`);
+  const first=!streakInfo().today;
+  if(!early){run.finishedAt=Date.now();run.finishDay=dayNumber(run.finishedAt);setStepStatus('done')}else if(cause==='Пропущено')setStepStatus('skip');
+  if(cause==='Лимит времени'&&session.budgetMs)session.activeMs=Math.max(session.activeMs,session.budgetMs);
+  rememberChapter(run,!early);const persisted=upsert();
+  if(cause==='Пропущено'&&session.steps){position=nextPlanIndex(queue);return position<0?endSession(false):planStep()}
+  if(cause==='Пропущено'&&position+1<queue.length){session.skipped=true;position++;return planStep()}
+  view(`<div class="panel"><article class="center">${icon(run.idx)}<h1>${early?'Игра остановлена':tasks[run.idx][0]+' — готово!'}</h1><p>${html(cause)}</p><div class="results">${run.done} / ${total(run)} · ${dur(run.sec)}</div>${btn(queue.length>position+1&&!early?'Далее →':'К итогам →','afterGame()')}${!early?light('Завершить занятие','endSession(false)'):''}</article></div>`);
+  if(!persisted){view(`<article class="panel"><h1>Результат не сохранён</h1><p>Проверьте свободное место и закройте другие вкладки с тренажёром.</p>${btn('Повторить сохранение','retryResult()')}${light('Открыть сохранённую историю','load();backHome()')}</article>`);return}
+  if(!early&&run.done)$('.results').insertAdjacentHTML('beforebegin',streakResult(first));
 }
+function retryResult(){if(!save())return alert('Сохранение не удалось. Можно открыть ранее сохранённую историю.');if(run.early||!session.steps)return afterGame();if(nextPlanIndex(queue)<0)return endSession(true);position=nextPlanIndex(queue);planStep()}
 function nextTest(){if(++position===queue.length)return endSession(true);testStep()}
 function afterGame(){
+  if(!run||!finished)return;
+  if(session.steps&&!run.early){const next=nextPlanIndex(queue);if(next<0||session.activeMs>=session.budgetMs)return endSession(next<0);position=next;return planStep()}
  if(run.early||position+1===queue.length)return endSession(!run.early);
  const rest=queue[position++].rest;
   if(!rest)return planStep();
@@ -708,6 +730,7 @@ function afterGame(){
  if(rest){const end=Date.now()+rest*1000;const tick=setInterval(()=>{const label=$('#rest');if(!label)return clearInterval(tick);const seconds=Math.max(0,Math.ceil((end-Date.now())/1000));label.textContent=seconds;if(!seconds){$('#continue').disabled=false;clearInterval(tick)}},250)}
 }
 function endSession(completed){
+  if(session.steps)completed=nextPlanIndex(session.steps)<0&&!session.painStop;
  session.state=completed&&!session.skipped?'Завершено':'Прервано';save();
   const detail=assessment?`<p>Выполнено замеров: ${assessmentDraft.items.length} из ${queue.length}. Пропуски не считаются ошибками.</p>`:sessionSummary(profile.rows.filter(r=>r.sid===sid));
   view(`<article class="center panel"><h1>${assessment?'Итоги тестирования':'Итоги занятия'}</h1>${detail}${session.painStop?'<p class="warn">Занятие остановлено из-за боли. Автоматическое усложнение приостановлено.</p>':''}${wellnessFields('После занятия')}${btn('Сохранить и выйти','closeSession()')}</article>`);
@@ -715,19 +738,22 @@ function endSession(completed){
   if(session.kind==='free'&&completed&&run?.chapter!=null){const n=nextChapter(run.idx,run.hand);$('section article').insertAdjacentHTML('beforeend',light(`Далее: ${chapterOf(run.idx,n)[0]}`,`closeSession();setup([${run.idx}])`))}
 }
 function closeSession(){
- session.post=wellness();
+  session.post=wellness();
+  if(session.post.pain>0)session.painDay=dayNumber(Date.now());
  const wasTest=!!assessment;
  if(assessmentDraft?.items.length){assessmentDraft.complete=session.state==='Завершено'&&!session.painStop&&session.post.pain<=0;assessmentDraft.painFree=session.pre.pain===0&&session.post.pain===0;profile.tests.unshift(assessmentDraft)}
  updateAwards();save();backHome();if(wasTest)progressPage();
 }
-function backHome(){session=null;run=null;assessment=null;assessmentDraft=null;practice=false;planUsed=null;page()}
-function nativeBack(){if(precisionRun)return $('#precisionPause')?stopPrecision():pausePrecision();if(live)return pause();if(session){if($('.setup'))return backHome();if($('#pain'))return closeSession();if(confirm('Завершить занятие?'))endSession(false);return}if(screen!==0)return backHome();return confirm('Закрыть приложение?')}
+function backHome(){if(live){stop();upsert()}session=null;run=null;assessment=null;assessmentDraft=null;practice=false;planUsed=null;page()}
+function nativeBack(){if(precisionRun)return $('#precisionPause')?stopPrecision():pausePrecision();if(live)return pause();if(session){if($('.setup'))return backHome();if($('#pain'))return closeSession();if(confirm('Завершить занятие?'))endSession(false);return}if($('#personal-name')&&profile.welcome==='new')return saveName(true,true);if(screen!==0)return backHome();return confirm('Закрыть приложение?')}
 
 let zoneStart=null;
 function profilePage(){
-  view(`<h1>Профиль</h1><article><h2>Настройки занятий</h2>${settings(profile.hand,null)}<p>Занятие доступно каждый день. Вы сами решаете, когда заниматься или сделать паузу.</p><div class="toolbar">${btn('Сохранить руку','saveSettings()')}${light('Зона комфорта','zonePage()')}${light('Цели в быту','goalsPage()')}${light('Выбрать игры','allowedPage()')}${light('Альбом раскрасок','paintingAlbum()')}</div></article><article><h2>О приложении</h2><p>Данные остаются на устройстве. ${browserDemo?'Очистка данных браузера удалит историю.':'Удаление приложения удалит историю.'} PDF и CSV, сохранённые вручную, не шифруются.</p><p>Экран регистрирует движения указателя. Он не измеряет силу мышц или подвижность суставов. Программа подбирает игровые занятия.</p>${!demo?light('Посмотреть вымышленный пример','enterDemo()'):''}</article>`,6);
+ const goals=profile.priorities.map(i=>interests[i][0]).concat(profile.goals.map(g=>html(g.name)));
+ view(`<h1>Профиль</h1><article class="profile-intro"><small>На этом устройстве</small><h2>${profile.name?'Здравствуйте, '+html(profile.name)+'!':'Личный профиль'}</h2>${light(profile.name?'Изменить имя':'Добавить имя','namePage()')}</article><article><h2>Любимые игры</h2>${favoriteCards()}</article><article><h2>Мои занятия</h2><p>${hands[profile.hand]} рука · до ${profile.minutes} мин</p><p>Бытовые цели: ${goals.join(', ')||'пока не выбраны'}.</p><div class="toolbar">${light('Рука и зона','handSettings()')}${light('Бытовые цели','goalsPage()')}${light('Длительность','preferences()')}${light('Выбор игр','allowedPage()')}</div></article><article><h2>Настройки</h2>${light('Доступность, анимации и серия','preferences()')}${profile.prefs.hideStreak?'':`<p>Личный рекорд: ${daysText(streakInfo().record)} подряд.</p>`}${light('Альбом раскрасок','paintingAlbum()')}<details class="record"><summary>Данные и сведения</summary><p>Имя и история остаются на устройстве. Удаление данных приложения или браузера удаляет историю. Экспортированные PDF и CSV не зашифрованы.</p><p>${warning}</p>${light('Сбросить программу','resetPlan()')}${light('Удалить историю','clearRecords()')}${!demo?light('Посмотреть вымышленный пример','enterDemo()'):''}</details></article>`,6);
 }
-function saveSettings(){profile.hand=hand=+$('#hand').value;save();page()}
+function handSettings(){view(`<article><h1>Рука и зона</h1>${settings(profile.hand,null)}${btn('Сохранить руку','saveSettings()')}${light('Зона комфорта','zonePage()')}</article>`,6)}
+function saveSettings(){profile.hand=hand=+$('#hand').value;save();profilePage()}
 function zonePage(){view(`<article class="panel center"><h1>Зона комфорта</h1><p>Выберите два противоположных угла удобной области, не вытягивая руку. Минимум — 3 × 3 клетки.</p><div class="zone"></div><div class="toolbar">${light('Всё поле','profile.zone=[0,0,100,100];zoneStart=null;save();zonePage()')}${btn('Готово','page(6)')}</div></article>`,6);drawZone()}
 function drawZone(){const [x,y,w,h]=profile.zone;$('.zone').innerHTML=Array.from({length:25},(_,i)=>{const a=i%5,b=Math.floor(i/5),on=a*20>=x&&a*20<x+w&&b*20>=y&&b*20<y+h;return `<button aria-label="Строка ${b+1}, столбец ${a+1}" class="${i===zoneStart?'mark':on?'on':''}" onclick="zonePick(${i})">${i===zoneStart?'•':''}</button>`}).join('')}
 function zonePick(i){if(zoneStart===null){zoneStart=i;return drawZone()}const a=zoneStart%5,b=Math.floor(zoneStart/5),x=i%5,y=Math.floor(i/5);zoneStart=null;const w=Math.abs(x-a)+1,h=Math.abs(y-b)+1;if(w<3||h<3)alert('Выберите область не менее 3 × 3 клеток.');else{profile.zone=[20*Math.min(x,a),20*Math.min(y,b),20*w,20*h];save()}drawZone()}
@@ -989,10 +1015,11 @@ const clock=()=>performance.now(), distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 let live=null;
 // WebView 69 leaves pointerType empty on some touchscreen events. Android checks the source first.
 const pointerInput=e=>native&&!e.pointerType?'touch':e.pointerType;
-function stop(){if(live){const elapsed=clock()-live.start;run.ms+=elapsed;if(!practice&&session?.budgetMs)session.activeMs+=elapsed;cancelAnimationFrame(live.frame);clearTimeout(live.limit);live.scene?.stop()}paused=true;live=null}
+function stop(){if(live){const elapsed=clock()-live.start;run.ms+=elapsed;if(!practice&&session?.budgetMs)session.activeMs=Math.min(session.budgetMs,session.activeMs+elapsed);cancelAnimationFrame(live.frame);clearTimeout(live.limit);clearInterval(live.checkpoint);live.scene?.stop()}paused=true;live=null}
 function pause(suggest=false){if(precisionRun)return pausePrecision();if(!live)return;stop();run.pauses++;upsert();view(`<article class="center panel">${icon(run.idx)}<h1>Пауза</h1><p>${tasks[run.idx][0]} · ${run.done} из ${run.goal}</p>${suggest?`<p>В последних попытках стало больше ошибок. Хотите немного отдохнуть?</p>${light('Сделать перерыв','this.parentNode.querySelector("h1").textContent="Отдых"'.replaceAll('"',"'"))}`:''}${btn('Продолжить','play()')}${light('Мне больно',"finish(true,'Боль')")}${light('Пропустить',"skipPlay()")}${light('Завершить',"finish(true,'Досрочно')")}</article>`)}
 function skipPlay(){if(assessment){if(practice)return testStep();return nextTest()}finish(true,'Пропущено')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('pagehide',()=>{if(live){stop();upsert()}});
  document.addEventListener('keydown',e=>{if(browserDemo&&e.key==='Escape'&&(live||precisionRun)){e.preventDefault();pause()}});
 document.addEventListener('touchstart',e=>{if(e.target.closest('.board')&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
 window.addEventListener('resize',()=>{if(live&&(Math.abs($('.board').clientWidth-live.w)>5||Math.abs(innerHeight-live.viewportHeight)>15))pause()});
@@ -1009,7 +1036,8 @@ function play(){
    const h=board.clientHeight;
     if(!r.test&&!profile.prefs.plain)board.dataset.surface=sceneBackdrop(r.idx);
     if(story&&!profile.prefs.plain){const custom=profile.prefs.skins?.[r.idx];const place=custom==null?story[4]:({wood:'workshop',cloth:'studio',metal:'town',paper:'cafe',grass:'garden',water:'water',dark:'sky'}[sceneBackdrop(r.idx)]||story[4]);board.style.backgroundImage=`linear-gradient(#fff7e426,#fff7e426),url('${pictureUrls['set'+place]}')`;board.style.backgroundSize='100% 100%';board.style.backgroundPosition='center'}
- const ctx=live={w,viewportHeight:innerHeight,start:clock()};paused=false;
+  const ctx=live={w,viewportHeight:innerHeight,start:clock()};paused=false;
+  if(!practice&&session.steps)ctx.checkpoint=setInterval(()=>{if(live===ctx)markProgress(r.ms+clock()-ctx.start)},4000);
   if(!practice&&session?.budgetMs){const left=session.budgetMs-session.activeMs;if(left<=0)return finish(true,'Лимит времени');ctx.limit=setTimeout(()=>finish(true,'Лимит времени'),left)}
  const [zx,zy,zw,zh]=profile.zone,aw=w*zw/100,ah=h*zh/100;
  let maxRadius=Math.min(60,aw*.14,ah*.19);
@@ -1112,9 +1140,9 @@ function play(){
    }
    t.latency=Math.round(a.start-ctx.presented);t.lost=!!a.lost||/Контакт|контакт|Раннее отпускание|Путь не завершён/.test(reason||'')&&!ok;
    if(kind!=='multi'&&kind!=='memory'&&kind!=='hold')motionMetrics(t,a,normal);
-   r.attempts.push(t);if(ok)r.done++;else r.miss++;progress();
+    r.attempts.push(t);if(ok)r.done++;else r.miss++;
     const complete=(r.test?total(r):r.done)>=r.goal;
-    if(story&&!practice&&!complete){rememberChapter(r,false);markProgress(r.ms+clock()-ctx.start)}
+     if(!complete&&!practice){if(story)rememberChapter(r,false);if(story||session.steps)markProgress(r.ms+clock()-ctx.start);else progress()}
     if(ok&&!r.test&&profile.prefs.vibration&&native)Device.feedback(complete||profile.prefs.vibration===2);
    if(complete)return finish(false);
    if(!r.test&&!practice&&needsBreak(r))return pause(true);
@@ -1432,16 +1460,7 @@ function dayItems(route,time,minutes=profile.minutes,conservative=false){
   return picked;
 }
 function launchToday(calm=false){
- const route=routeForToday(),now=Date.now();
- if(!route)return program();
- const pain=profile.sessions.find(s=>(s.hand===profile.hand||s.hand==null)&&latestPain(s));
- if(pain&&dayGap(now,pain.time)===0)return alert('Сегодня была отметка боли. Запланированное занятие приостановлено.');
- if(dayGap(now,route.anchor)>=28)return program();
- const proposal=makeRoute(now);
- const minutes=proposal?.advice?Math.min(3,profile.minutes):profile.minutes;
- const day=cap(dayGap(now,route.anchor),0,27);
- const items=dayItems(route,now,minutes,false).map(i=>proposal?.advice?{...i,n:1}:i);
- setup(items.map(i=>i.idx),{...route,items,day,minutes,name:dailyFocus[day][0]},null,calm?'calm':'free');
+  prepareDay(calm);
 }
 function calendar(route){
  const now=Date.now(),status=testingStatus(now);
@@ -1456,31 +1475,19 @@ function calendar(route){
 function planDay(day){
  const route=routeForToday();if(!route||!dailyFocus[day])return program();
  const now=Date.now(),today=dayGap(now,route.anchor)===day,minutes=today&&makeRoute(now)?.advice?Math.min(3,profile.minutes):profile.minutes;
- const items=dayItems(route,today?now:addDays(route.anchor,day),minutes);
+  const items=today?planForDay(now).items:dayItems(route,addDays(route.anchor,day),minutes);
  view(`<h1>День ${day+1} · ${dailyFocus[day][0]}</h1><p>До ${minutes} мин активной игры · ${hands[route.hand]} рука. ${today?'Можно остановиться в любой момент.':'Предварительный подбор: состав может меняться по вашим результатам.'}</p>${today?planActions():''}<article>${planOutline(items)}</article>${light('К календарю','program()')}`,3);
 }
 const planOutline=(items,edit=false)=>['Разминка','Основная часть','Бытовая практика','Завершение'].map(phase=>{const stage=items.filter(i=>i.phase===phase);return stage.length?`<h3>${phase}</h3><ol>${stage.map(i=>`<li><b>${tasks[i.idx][0]} · ${chapterOf(i.idx,i.chapter)?.[0]||levels[i.level]}</b><p>${i.why||tasks[i.idx][1]}</p>${edit&&gameIds.includes(i.idx)?replacementMenu(items,i):''}</li>`).join('')}</ol>`:''}).join('');
-function replacementMenu(items,item){const options=gameIds.filter(idx=>allowed(idx)&&!items.some(i=>i.idx===idx));return options.length?optionField('replace-'+item.idx,'Заменить игру',[[-1,'Оставить эту игру'],...options.map(i=>[i,tasks[i][0]])],-1,`replacePlanned(${item.idx},+this.value)`):''}
+function replacementMenu(items,item){if(item.status)return '';const options=gameIds.filter(idx=>allowed(idx)&&!items.some(i=>i.idx===idx));return options.length?optionField('replace-'+item.idx,'Заменить игру',[[-1,'Оставить эту игру'],...options.map(i=>[i,tasks[i][0]])],-1,`replacePlanned(${item.idx},+this.value)`):''}
 function replacePlanned(old,idx){
  if(!gameIds.includes(idx)||!allowed(idx)||queue.some(i=>i.idx===idx))return;
- const i=queue.findIndex(q=>q.idx===old);if(i<0)return;
+  const i=queue.findIndex(q=>q.idx===old);if(i<0||queue[i].status)return;
  const accepted=routeForToday()?.items.find(q=>q.idx===idx);queue[i]={...queue[i],idx,level:accepted?.level??0,chapter:nextChapter(idx,queue[i].hand),why:'Выбрано вами взамен предложенной игры.'};planUsed.items=copy(queue);
- const details=$('#replace-'+old)?.closest('details');if(details)details.innerHTML='<summary>Почему выбраны эти игры? · Замена</summary>'+planOutline(queue,true);
+  const retained=profile.sessions.find(s=>s.id===planUsed.resumeId);if(retained){retained.steps=copy(queue);retained.lineup=queue.filter(i=>gameIds.includes(i.idx)).map(i=>({idx:i.idx,chapter:i.chapter}));save()}
+  if($('.setup'))renderDaySetup();
 }
-const planActions=()=>`<div class="toolbar">${btn('Начать занятие','launchToday()')}${light('Спокойное занятие','launchToday(true)')}</div>`;
-function today(){
- const status=testingStatus(),route=routeForToday(),now=Date.now();
- const update=route&&proposedUpdate(makeRoute(now),route);
- const session=profile.sessions.find(s=>s.kind==='plan'&&s.hand===profile.hand&&s.state==='Завершено'&&dayKey(s.time)===dayKey(now));
- const painToday=profile.sessions.some(s=>(s.hand===profile.hand||s.hand==null)&&dayKey(s.time)===dayKey(now)&&latestPain(s));
- const overdue=route&&dayGap(now,route.anchor)>=28,day=route?cap(dayGap(now,route.anchor),0,27):0;
- const minutes=route&&makeRoute(now)?.advice?Math.min(3,profile.minutes):profile.minutes;
- const title=!route?'Начните с тестирования':painToday?'Занятие приостановлено':session?'Занятие на сегодня выполнено':overdue?'Цикл завершён':'Занятие на сегодня';
- const description=!route?'Сделайте несколько пробных движений, чтобы подобрать программу.':painToday?'Сегодня была отметка боли. Можно сделать перерыв.':session?'Посмотрите результаты тренировки.':overdue?'Откройте программу, чтобы начать следующий цикл.':`${dailyFocus[day][0]} · ${dayItems(route,now,minutes).length} заданий · до ${minutes} мин`;
- const action=!route?(testHistory().length?btn('Посмотреть программу','program()'):btn('Начать тестирование','testPage()')):painToday||session?btn('Открыть прогресс','progressPage()'):overdue?btn('Открыть программу','program()'):btn('Начать занятие','launchToday()');
- const hour=new Date(now).getHours(),greeting=hour<6?'Доброй ночи':hour<12?'Доброе утро':hour<18?'Добрый день':'Добрый вечер';
- view(`<article class="hero release-hero"><div class="tag">${greeting}</div><h1>Снова в руках</h1><h2>${title}</h2><p>${description}</p>${route?`<div class="cycle-meter"><span>День ${day+1} из 28</span><progress value="${day+1}" max="28"></progress></div>`:''}${action}</article><button class="island-cover" onclick="islandPage()">${islandArt('home',false)}<strong>Мой остров <span aria-hidden="true">→</span></strong></button><div class="toolbar">${light('Игры','gamesPage()')}${light('Разминка','gamesPage();openWarmup()')}${light('Настройки','profilePage()')}</div>${progressPreview()}${update?`<article><h2>Есть предложение по программе</h2><p>Посмотрите, что изменилось и почему.</p>${light('Посмотреть изменения','program()')}</article>`:''}<article><h2>Контрольный замер</h2><p>${status.due?status.label+' можно пройти сейчас.':status.dueAt?'Ориентир: '+date(status.dueAt)+', если были занятия.':'Пока достаточно текущих результатов.'}</p>${light('Открыть тестирование','testPage()')}${!demo?light('Показать вымышленный пример','enterDemo()'):''}</article>`,0);
-}
+const planActions=()=>{const p=planForDay();return p.complete||p.limited||p.pain?btn('Посмотреть итог дня',`activityDay(${p.dateId})`):`<div class="toolbar">${btn(p.existing?'Продолжить занятие':'Начать занятие','launchToday()')}${light('Спокойное занятие','launchToday(true)')}</div>`};
 function program(){
  const route=routeForToday(),draft=makeRoute();
  const now=Date.now(),status=testingStatus(now);
@@ -1670,6 +1677,7 @@ function preferences(){
  const fixed=[2,3,5,10,15];
  view(`<h1>Удобство и нагрузка</h1><article><div class="choice-grid">${controls.filter(([key])=>native||key!=='vibration').map(([key,name,labels])=>optionField(key,name,labels.map((v,i)=>[i,v]),profile.prefs[key]||0)).join('')}</div><p>Настройки касаются меню. Скорость регистрации движений на поле остаётся прежней.</p>${optionField('length','Верхняя граница активной игры',[...fixed.map(m=>[m,m+' мин']),[0,'Своё время']],fixed.includes(profile.minutes)?profile.minutes:0,"$('#customTime').hidden=+this.value!==0")}<div id="customTime" ${fixed.includes(profile.minutes)?'hidden':''}><label class="field">Минуты (1–60)<input id="minutes" type="number" min="1" max="60" value="${profile.minutes}"></label></div>${btn('Применить','applyPreferences()')}</article>`,6);
 }
+controls.push(['hideStreak','Огонёк серии',['Показывать','Скрыть']]);
 function applyPreferences(){
  const m=+$('#length').value||+$('#minutes').value;
  if(!Number.isInteger(m)||m<1||m>60)return alert('Укажите от 1 до 60 целых минут.');
@@ -1685,7 +1693,7 @@ function clearRecords(){if(confirm('Удалить всю историю игр,
 }}
 function quick(){const ids=[...new Set([...preferred(),53,57,56,...gameIds])].filter(allowed).slice(0,2);setup(ids,null,null,'short')}
 function planStep(){const {idx,level,hand,phase,why,chapter}=queue[position],story=chapterOf(idx,chapter);run=null;practice=false;view(`<article class="panel center"><small>${phase||'Упражнение'} · ${position+1} из ${queue.length}</small><h1>${tasks[idx][0]}</h1>${story?chapterPreview(idx,chapter,hand):`<p>${tasks[idx][1]}</p>`}${why?`<p class="tiny">${why}</p>`:''}<div id="guide">${exerciseGuide(idx,level,hand,chapter)}</div>${btn('Продолжить','begin()')}${light('Посмотреть ещё раз','replayGuide()')}${light('Пробная попытка','begin(true)')}${light('Пропустить','skipStep()')}${light('Завершить','endSession(false)')}</article>`)}
-function skipStep(){session.skipped=true;if(++position<queue.length)planStep();else endSession(false)}
+function skipStep(){session.skipped=true;setStepStatus('skip');save();if(session.steps){position=nextPlanIndex(queue);if(position>=0)return planStep();return endSession(false)}if(++position<queue.length)planStep();else endSession(false)}
 function guideSetup(){
  const idx=queue[0].idx;
  if(assessment)return;
@@ -1712,31 +1720,18 @@ function decorate(tab){
  main.style.setProperty('--hit',Math.max(p.simple?64:48,[48,56,68][p.size||0])+'px');
  main.style.setProperty('--reading',Math.max(p.simple?20:17,[17,20,23][p.text||0])+'px');
   if(p.simple&&tab>=0){const nav=$('nav');nav.classList.remove('bottom-nav');nav.outerHTML=tab===0?'':`<div class="toolbar">${light('← Сегодня','page()')}<details><summary>Ещё</summary>${nav.outerHTML}</details></div>`}
- if(tab===0&&p.simple){
-  const current=$('.hero h2').textContent,desc=$('.hero p').textContent;
-  $('.hero').outerHTML=`<article class="simple-home"><h1>${current}</h1><p>${desc}</p>${btn('Начать занятие',routeForToday()?'launchToday()':'testPage()')}${light('Моя программа','program()')}${light('Упражнения','gamesPage()')}${light('Мой прогресс','progressPage()')}${light('Настройки','profilePage()')}<details><summary>Ещё</summary>${light('Тестирование','testPage()')}${light('Остров','islandPage()')}${light('Короткое занятие','quick()')}${demo?'':light('Вымышленный пример','enterDemo()')}</details></article>`;
-   document.querySelectorAll('section>.toolbar,.island-cover,.progress-preview').forEach(el=>el.remove());
- }
+  if(tab===0&&p.simple)$('.day-card')?.classList.add('simple-home');
  if(tab===1&&$('.release-title'))$('.release-title').insertAdjacentHTML('beforeend',`<div class="toolbar">${btn('Короткое занятие','quick()')}${light('Персональное','program()')}${light('К разминке',"$('.warmup').open=true;$('.warmup').scrollIntoView()")}</div>`);
- if(tab===6&&title==='Профиль'){
-  $('section h1').insertAdjacentHTML('afterend',btn('Доступность и время занятия','preferences()'));
-  s.insertAdjacentHTML('beforeend',`<article><p>${warning}</p>${light('Сбросить программу','resetPlan()')}${light('Удалить историю','clearRecords()')}</article>`);
- }
  if(title==='Бытовые цели')$('section h1').insertAdjacentHTML('afterend',priorityPanel());
-  if($('.setup'))guideSetup();
-  if(tab===4&&title==='Мой прогресс'&&!progressFilter.large){const day=dayNumber(Date.now());$('section h1').insertAdjacentHTML('afterend',light('Итоги программы за сегодня',`activityDay(${day})`)+`<details class="record"><summary>Мои игровые сюжеты</summary>${gameIds.map(idx=>`<p>${tasks[idx][0]} · ${chapterState(idx,progressFilter.hand).cleared.length}/10</p>`).join('')}</details>`)}
+   if($('.setup:not(.day-setup)'))guideSetup();
+   if(tab===4&&$('.progress-card')&&!progressFilter.large){$('section h1').insertAdjacentHTML('afterend',`<details class="record"><summary>Мои игровые сюжеты</summary>${gameIds.map(idx=>`<p>${tasks[idx][0]} · ${chapterState(idx,progressFilter.hand).cleared.length}/10</p>`).join('')}</details>`)}
  if(tab===2&&title==='Тестирование')s.insertAdjacentHTML('beforeend',precisionCard());
  if(tab===3&&title==='Моя программа')$('section h1').insertAdjacentHTML('afterend',`<div class="toolbar">${light('Цели в быту','goalsPage()')}${light(`До ${profile.minutes} мин`,'preferences()')}</div>`);
   if($('.report')){const days=new Set(ownSessions(reportRows).filter(s=>s.kind==='plan').map(s=>dayNumber(s.time)));$('.report').insertAdjacentHTML('beforeend',reportExtras(reportRows)+[...days].map(d=>dailyTotals(profile.sessions.filter(s=>s.hand===profile.hand&&dayNumber(s.time)===d),profile.rows)).join(''))}
  if(title==='След движения'&&replayData)markers(replayData.a);
  if(tab===2&&$('.summary')&&$('article table')&&shown.length){const i=shown.findIndex(r=>title===tasks[r.idx][0]&&$('section>p')?.textContent.startsWith(when(r.time)));if(i>=0)$('article').insertAdjacentHTML('beforeend',motionSummary(shown[i])+light('Сравнить по дате',`compareTraces(${i})`))}
   if($('.game')&&$('.demo-banner'))$('.demo-banner').textContent='Вымышленный пример';
-  if((tab===0||tab===3)&&routeForToday()){
-   const spot=tab===0?$('.hero p'):$('.focus-card p');if(spot&&spot.textContent.includes('заданий')){
-    const minutes=makeRoute()?.advice?Math.min(3,profile.minutes):profile.minutes;
-    const games=dayItems(routeForToday(),Date.now(),minutes).filter(i=>gameIds.includes(i.idx)).length;spot.textContent=spot.textContent.replace(/\d+ заданий/,'игр: '+games+' · разминка отдельно');
-   }
-  }
+   if(tab===3&&$('.focus-card'))$('.focus-card').outerHTML=dayCard(planForDay());
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.closest('.board')||b.textContent.includes('больно'))return;
@@ -1927,7 +1922,7 @@ function seedPractice(){
   const a=Array.from({length:8},(_,i)=>{const ok=(day+i)%Math.max(3,10-Math.floor(day/2))!==0,x=200+i%4*200,y=i<4?340:660;
    return {input,ok,width:360,height:400,reason:ok?'Успех':'Промах',aim:[x,y],start:[x,820],path:[[0,x,820],[340,x+day*3,730],[700,x+(ok?12:94),y]],route:[[x,820],[x,y]],ms:700,px:124,speed:177,variation:22+day,error:ok?4:34,stops:0,exits:0}});
   const done=a.filter(x=>x.ok).length;
-  profile.rows.push({id:id(),sid,time,idx:57,level:0,hand:0,zone:[...profile.zone],device:deviceKey(),engine:version,attempts:a,done,miss:8-done,goal:4,sec:25,pauses:0,early:false});
+   profile.rows.push({id:id(),sid,time,finishedAt:time,finishDay:dayNumber(time),startDay:dayNumber(time),idx:57,level:0,hand:0,zone:[...profile.zone],device:deviceKey(),engine:version,attempts:a,done,miss:8-done,goal:4,sec:25,pauses:0,early:false});
   profile.sessions.push({id:sid,time,kind:'free',hand:0,pre:{pain:0,fatigue:1},post:{pain:0,fatigue:2},state:'Завершено'});
  }
 }
@@ -2006,9 +2001,9 @@ function progressFinding(points,metric){
  return `<div class="progress-result"><div><small>Было · ${date(a.time)}</small><strong>${val(a.value,metric[2])}</strong></div><div><small>Стало · ${date(b.time)}</small><strong>${val(b.value,metric[2])}</strong></div></div><p>${delta?`Изменение: <b>${delta>0?'+':''}${val(delta,percent?' п.п.':metric[2])}</b>. `:''}${message}</p>`;
 }
 function setProgress(key,value){
- progressFilter[key]=value;if(key!=='conditions')progressFilter.conditions=0;progressPage();
+  progressFilter[key]=value;if(key!=='conditions')progressFilter.conditions=0;analysisPage();
 }
-function progressPage(){
+function analysisPage(){
  awardMilestone('progress');
  const p=progressFilter,{metric,options,selected,current,previous,days,valid}=progressData(p),{points}=current;
  progressPoints=[...points,...previous?.points||[]];progressRows=current.rows;
@@ -2017,6 +2012,7 @@ function progressPage(){
  const sessions=profile.sessions.filter(s=>s.kind!=='test'&&(s.hand===p.hand||s.hand==null)&&s.time<=Date.now()&&(!p.days||p.days>0&&dayGap(Date.now(),s.time)<p.days||p.days<0&&(!p.from||dateField(s.time)>=p.from)&&(!p.to||dateField(s.time)<=p.to)));
  const practiced=sum(profile.rows.filter(r=>sessions.some(s=>s.id===r.sid)),r=>r.sec||0);
  view(`<h1>Мой прогресс</h1><article class="progress-card ${p.large?'large-graph':''}">${p.large?light('Свернуть график',"setProgress('large',false)"):filters}<h2>${metric[1]}</h2><p>${metric[3]}</p>${selected?`<p class="series-label">${tasks[selected.idx][0]} · ${hands[selected.hand]} рука · ${levels[selected.level]}</p>`:''}${valid&&progressPoints.length?progressGraph(points,metric,previous?.points,days,true)+progressFinding(points,metric):`<p class="notice">${valid?'Пока нет измерений для этого показателя и фильтра. Выберите другой показатель или выполните упражнение.':'Начало периода должно быть не позже конца.'}</p>`}${p.large?'':details}<div class="toolbar">${days>0?light(p.compare?'Убрать прошлый период':'Сравнить с предыдущим периодом',`setProgress('compare',${!p.compare})`):''}${!p.large&&progressPoints.length?light('Развернуть график',"setProgress('large',true)"):''}</div>${previous?`<p class="tiny">Пунктир — предыдущий период (${previous.points.length} дат); даты сдвинуты для сравнения.</p>`:''}</article>${p.large?'':`<div class="progress-result activity-cards"><div><small>Занятий завершено</small><strong>${sessions.filter(s=>s.state==='Завершено').length}</strong></div><div><small>Активная практика</small><strong>${dur(practiced)}</strong></div></div><article><h2>Подробности и отчёты</h2><div class="toolbar">${light('Календарь активности','activityCalendar()')}${light('Обзор недели','weekPage()')}${light('Сравнить движения','progressTraces()')}${light('Карта точности','accuracyMap()')}${light('История игр и CSV','stats()')}${light('Отчёт PDF','report(progressRows)')}${light('Точность касаний · исследование','precisionPage()')}</div></article><details class="record"><summary>Контрольные замеры</summary>${testTable(testSeries())}${light('К тестированию','testPage()')}</details>`}`,4);
+ $('section h1').textContent='Подробный анализ';$('section h1').insertAdjacentHTML('beforebegin',light('← Моя неделя','progressPage()'));
 }
 function progressPreview(){
  const data=progressData({...progressFilter,hand:profile.hand,days:28,metric:'accuracy',exercise:-1,level:-1,conditions:0,compare:false});
@@ -2032,9 +2028,11 @@ function activityCalendar(shift=0){
  view(`<h1>Календарь активности</h1><div class="toolbar">${light('← Предыдущий месяц','activityCalendar(-1)')}${light('Следующий месяц →','activityCalendar(1)')}</div><article><h2>${month.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})}</h2><div class="activity-grid">${[1,2,3,4,5,6,0].map(d=>`<b>${weekdays[d]}</b>`).join('')}${'<span></span>'.repeat((month.getDay()+6)%7)}${Array.from({length:last},(_,i)=>{const date=addDays(+month,i),d=dayNumber(date),status=completed.get(d),test=tests.has(d),label=status===2?'Готово':status===1?'Часть':test?'Замер':d>dayNumber(+now)?'Будет':'Нет';return `<button class="activity-${test?'test':status||0}" onclick="activityDay(${d})" aria-label="${i+1}: ${label}${test&&status?', есть замер':''}"><b>${i+1}</b><small>${label}${status&&test?' · З':''}</small></button>`}).join('')}</div><p class="tiny">Готово — занятие завершено; часть — выполнена часть; З — контрольный замер.</p></article>${light('К прогрессу','progressPage()')}`,4);
 }
 function activityDay(d){
- const sessions=profile.sessions.filter(s=>dayNumber(s.time)===d),rows=profile.rows.filter(r=>dayNumber(r.time)===d),earned=Object.entries(profile.awardDates).filter(([,time])=>dayNumber(time)===d);
+  const rows=profile.rows.filter(r=>rowDay(r)===d),ids=new Set(rows.map(r=>r.sid)),sessions=profile.sessions.filter(s=>(s.dateId??dayNumber(s.time))===d||ids.has(s.id)),earned=Object.entries(profile.awardDates).filter(([,time])=>dayNumber(time)===d);
  view(`<h1>${date(addDays(Date.now(),d-dayNumber(Date.now())))}</h1>${sessions.length||rows.length?`<article><h2>Занятия</h2>${sessions.map(s=>`<p>${s.kind==='test'?'Контрольный тест':s.kind==='plan'?'По программе':'Свободное занятие'} · ${outcome(s)}${s.painStop?' · остановка при боли':''}. До: боль ${val(s.pre?.pain>=0?s.pre.pain:null)}, усталость ${val(s.pre?.fatigue>=0?s.pre.fatigue:null)}. После: боль ${val(s.post?.pain>=0?s.post.pain:null)}, усталость ${val(s.post?.fatigue>=0?s.post.fatigue:null)}.</p>`).join('')}${metrics(rows)}${rows.map(r=>`<p>${tasks[r.idx][0]} · ${r.done}/${total(r)} · ${dur(r.sec||0)}${r.cause?' · '+html(r.cause):''}</p>`).join('')}</article>`:'<p>За эту дату занятий не записано.</p>'}${earned.length?`<article><h2>Достижения</h2>${earned.map(([id])=>`<p>${awardTitle(isNaN(+id)?id:+id)}</p>`).join('')}</article>`:''}<div class="toolbar">${light('К календарю','activityCalendar()')}${light('К прогрессу','progressPage()')}</div>`,4);
-  $('section h1').insertAdjacentHTML('afterend',dailyTotals(sessions.filter(s=>s.hand===progressFilter.hand),rows));
+   const freeIds=new Set(sessions.filter(s=>s.kind==='free').map(s=>s.id));
+   const groups=[['Разминка и завершение',rows.filter(r=>r.idx<31)],['Свободные игры',rows.filter(r=>gameIds.includes(r.idx)&&freeIds.has(r.sid))]];
+   $('section h1').insertAdjacentHTML('afterend',dailyTotals(sessions,rows)+groups.filter(([,rs])=>rs.length).map(([label,rs])=>`<article><h2>${label}</h2><p>${rs.map(r=>tasks[r.idx][0]).join(', ')} · ${dur(sum(rs,r=>r.sec||0))}</p></article>`).join(''));
 }
 function progressTraces(){
  shown=profile.rows.filter(r=>r.attempts.some(t=>t.path?.length>1)).slice(0,50);
@@ -2171,6 +2169,124 @@ function awardAlbum(){
  const groups=[...new Set(awardRules.map(r=>r.category))];
  const card=(id,title,icon,description)=>`<div class="award-card">${objectSvg(icon)}<div><h3>${title}</h3><p>${description}</p><small>${profile.awards.includes(id)?'Открыто'+(profile.awardDates[id]?' · '+date(profile.awardDates[id]):''):'Пока закрыто'}</small></div></div>`;
  view(`<h1>Альбом достижений</h1><p>${profile.awards.filter(id=>typeof id==='string').length} из ${awardRules.length}. Накопленные достижения остаются с вами.</p>${groups.map(g=>`<details class="record"><summary>${g}</summary>${awardRules.filter(r=>r.category===g).map(r=>card(r.id,r.title,r.icon,r.description)).join('')}</details>`).join('')}<details class="record"><summary>Ранее открываемые объекты острова</summary>${scenery.map(([id,title])=>card(id,title,'garden',`Объект за ${id} завершённых занятий.`)).join('')}</details>${light('К острову','islandPage()')}`,5);
+}
+
+const nextPlanIndex=items=>items.findIndex(i=>!i.status);
+function planForDay(now=Date.now()){
+ const dateId=dayNumber(now),hand=profile.hand;
+ const existing=profile.sessions.find(s=>s.kind==='plan'&&s.hand===hand&&(s.dateId??dayNumber(s.time))===dateId&&(s.steps||s.state==='Завершено'||s.activeMs>=s.budgetMs));
+ const route=routeForToday(),day=existing?.planDay??(route?dayGap(now,route.anchor):0);
+ const pain=profile.sessions.some(s=>(s.hand==null||s.hand===hand)&&latestPain(s)&&(s.painDay??s.dateId??dayNumber(s.time))===dateId);
+ if(existing){const items=existing.steps||[],next=nextPlanIndex(items);return {dateId,day,items,next,existing,pain,route,minutes:existing.budgetMs/60000,limited:existing.activeMs>=existing.budgetMs,complete:next<0}}
+ const overdue=route&&day>=28;if(!route||overdue)return {dateId,day,items:[],next:-1,route,pain,overdue};
+ const caution=makeRoute(now)?.advice,minutes=caution?Math.min(3,profile.minutes):profile.minutes;
+ const items=dayItems(route,now,minutes).map(i=>caution?{...i,n:1}:i);
+ return {dateId,day,route,pain,minutes,items,next:nextPlanIndex(items)};
+}
+function planList(items){const next=nextPlanIndex(items);return `<ol class="day-steps">${items.map((i,k)=>`<li><small>${i.phase} · ${i.status==='done'?'готово':i.status==='skip'?'пропущено':k===next?'следующее':'впереди'}</small><b>${tasks[i.idx][0]}</b>${storyOf(i)?`<span>${storyOf(i)[0]}</span>`:''}</li>`).join('')}</ol>`}
+function dayCard(p){
+ const {items,next,existing}=p,gameSteps=items.filter(i=>gameIds.includes(i.idx)),done=gameSteps.filter(i=>i.status==='done').length;
+ let title='Программа на сегодня',description='',label='',action='launchToday()';
+ if(p.pain||p.complete||p.limited){title=p.pain?'Сегодня занятие остановлено':p.limited?'Время занятия завершено':'Программа на сегодня завершена';description=p.pain?'Вы отметили боль. Сегодня можно отдохнуть.':'';label='Посмотреть итог дня';action=`activityDay(${p.dateId})`}
+ else if(!p.route){const tested=testHistory().length;description=tested?'По вашим замерам готов подбор игр.':'Начнём с короткой оценки, чтобы подобрать игры.';label=tested?'Посмотреть и принять подбор':'Подобрать первую программу';action=tested?'program()':'testPage()'}
+ else if(p.overdue){description='Пройден 28-дневный цикл.';label='Открыть программу';action='program()'}
+ else if(next<0){description='Для текущих настроек нет доступных заданий.';label='Выбрать доступные игры';action='allowedPage()'}
+ else {const item=items[next];title=dailyFocus[p.day][0];description=`${existing?'Следующее задание':'Сначала'}: ${tasks[item.idx][0]}${storyOf(item)?' — '+storyOf(item)[0]:''}.`;label=existing?'Продолжить: '+tasks[item.idx][0]:item.phase==='Разминка'?'Начать с разминки':'Начать: '+tasks[item.idx][0]}
+ if(existing&&items.length&&!p.pain&&!p.complete&&!p.limited)description+=` Осталось активного времени: ${dur(Math.max(0,existing.budgetMs-existing.activeMs)/1000)}.`;
+ return `<article class="hero release-hero day-card"><small>Программа на сегодня${items.length?' · день '+(p.day+1)+' из 28':''}</small><h2>${title}</h2>${items.length?`<p>${hands[profile.hand]} рука · до ${p.minutes} мин</p><div class="day-meter"><strong>${done} из ${gameSteps.length} игр</strong><progress max="${gameSteps.length||1}" value="${done}"></progress></div>`:''}<p>${description}</p>${btn(label,action)}${items.length?`<details class="record"><summary>Состав занятия</summary>${planList(items)}</details>`:''}</article>`;
+}
+function prepareDay(calm=false){
+ const p=planForDay();if(p.pain||p.complete||p.limited)return activityDay(p.dateId);if((!p.route&&!p.existing)||p.overdue)return program();
+ const s=p.existing,items=copy(p.items);for(const i of items)if(!i.status&&!allowed(i.idx))i.status='skip';
+ if(nextPlanIndex(items)<0){if(s){s.steps=items;s.skipped=true;save();return today()}return allowedPage()}
+ const plan={id:s?.program||p.route?.id,cycle:s?.cycle||p.route?.cycle,anchor:p.route?.anchor,day:p.day,dateId:p.dateId,minutes:p.minutes,name:dailyFocus[p.day][0],input:s?.planInput||p.route?.input,items,resumeId:s?.id};
+ setup(items.map(i=>i.idx),plan,null,calm||s?.mode==='calm'?'calm':'free');
+}
+function renderDaySetup(){
+ const item=queue[nextPlanIndex(queue)],story=storyOf(item),old=$('.day-setup #pain')?wellness():null;
+ view(`<div class="setup panel day-setup"><button onclick="backHome()">← Главная</button><article><small>${item.phase} · ${hands[item.hand]} рука</small><h1>${tasks[item.idx][0]}</h1>${story?`<h2>${story[0]}</h2>`:''}<p>${story?.[1]||tasks[item.idx][1]}</p><div id="guide">${exerciseGuide(item.idx,item.level,item.hand,item.chapter)}</div>${wellnessFields('Как вы себя чувствуете?')}${btn('Начать задание','launch()')}<details class="record"><summary>Состав, объяснения и замена</summary>${planOutline(queue,true)}</details>${light('Попробовать без записи','launch(true)')}${light('Посмотреть ещё раз','replayGuide()')}</article></div>`);
+ if(old){$('#pain').value=old.pain;$('#fatigue').value=old.fatigue;$('#well-note').value=old.note}
+ if(!planUsed.resumeId)$('#guide').insertAdjacentHTML('afterend',optionField('day-mode','Режим занятия',[['free','Персональный'],['calm','Спокойный']],trainingMode,'trainingMode=this.value'));
+}
+function launchDay(trial,pre){
+ if(planUsed.dateId!==dayNumber(Date.now()))return backHome();
+ const previous=profile.sessions.find(s=>s.id===planUsed.resumeId);
+ if(!trial&&session&&live)return;
+ if(previous&&!trial&&previous.activeMs>=previous.budgetMs)return activityDay(planUsed.dateId);
+ if(!previous&&pre.fatigue>=6&&pre.pain<=0&&queue.filter(i=>gameIds.includes(i.idx)).length>2&&confirm('Отмечена усталость. Сократить занятие до двух игр?')){
+  const games=queue.filter(i=>gameIds.includes(i.idx));queue=queue.filter(i=>!gameIds.includes(i.idx)||i===games[0]||i===games.at(-1));planUsed.minutes=Math.min(3,planUsed.minutes);planUsed.items=copy(queue);
+ }
+ session=previous&&!trial?previous:{id:id(),time:Date.now(),kind:'plan',program:planUsed.id,hand:profile.hand,dateId:planUsed.dateId,planDay:planUsed.day,cycle:planUsed.cycle,planInput:planUsed.input,activeMs:0,budgetMs:planUsed.minutes*60000,pre,post:null};
+ session.mode=previous?.mode||(trainingMode==='calm'?'calm':'personal');session.state=pre.pain>0?'Прервано':'Идёт';
+ for(const i of queue)i.calm=session.mode==='calm';
+ session.steps=copy(queue);session.planned=queue.length;session.lineup=queue.filter(i=>gameIds.includes(i.idx)).map(i=>({idx:i.idx,chapter:i.chapter}));
+ if((!trial||pre.pain>0)&&!profile.sessions.includes(session))profile.sessions.unshift(session);
+ if(!trial)planUsed.resumeId=session.id;
+ if(pre.pain>0){session.painStop=true;session.painDay=dayNumber(Date.now());save();return backHome()}
+ if(!trial&&!save())return backHome();sid=session.id;position=nextPlanIndex(queue);run=null;practice=false;begin(trial);
+}
+function setStepStatus(status){if(!session?.steps||practice||!queue[position])return;queue[position].status=status;session.steps[position].status=status;if(status==='skip')session.skipped=true}
+
+function today(){
+ const h=new Date().getHours(),greeting=h<6?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер',p=planForDay();
+ const shortcuts=`<div class="toolbar">${light('Игры','gamesPage()')}${light('Моя программа','program()')}${light('Мой прогресс','progressPage()')}${light('Профиль','profilePage()')}</div>`;
+ const more=`${light('Контрольные замеры','testPage()')}${light('Короткое занятие','quick()')}${light('Разминка','gamesPage();openWarmup()')}${!demo?light('Вымышленный пример','enterDemo()'):''}`;
+ view(`<header class="day-greeting"><h1>${greeting}${profile.name?', '+html(profile.name):''}!</h1>${streakBadge()}</header>${dayCard(p)}${profile.welcome==='offer'&&!demo?`<p>${light('Добавить имя для приветствия','namePage()')}</p>`:''}${shortcuts}<button class="island-cover" onclick="islandPage()">${islandArt('home',false)}<strong>Мой остров →</strong></button><details class="record"><summary>Ещё</summary><div class="toolbar">${more}</div></details>`,0);
+}
+
+function plural(n,one,few,many){const a=n%10,b=n%100;return b>=11&&b<=14?many:a===1?one:a>=2&&a<=4?few:many}
+const daysText=n=>`${n} ${plural(n,'день','дня','дней')}`;
+const trainingRow=r=>!r.test&&(r.idx>=0&&r.idx<31||gameIds.includes(r.idx));
+const completedRow=r=>trainingRow(r)&&r.early===false&&r.done>0;
+const rowDay=r=>r.finishDay??r.startDay??dayNumber(r.time);
+
+// A later, same-day observation provides an upper bound on a legacy finish time.
+// Without that bound the row remains in history, but does not create a streak day.
+function migrateCompletionDays(){
+ const events=[Date.now(),...profile.sessions.map(s=>s.time),...profile.rows.map(r=>r.time)].filter(Number.isFinite).sort((a,b)=>a-b);
+ const next=new Map();for(let i=events.length-2;i>=0;i--)if(events[i]<events[i+1])next.set(events[i],events[i+1]);
+ for(const r of profile.rows){if(r.startDay!=null||!Number.isFinite(r.time))continue;
+  r.startDay=dayNumber(r.time);const upper=next.get(r.time);
+  if(completedRow(r)&&upper&&r.time+(r.ms||0)<=upper&&dayNumber(upper)===r.startDay)r.finishDay=r.startDay;
+ }
+}
+function streakInfo(today=dayNumber(Date.now())){
+ const days=[...new Set(profile.rows.filter(r=>completedRow(r)&&Number.isInteger(r.finishDay)&&r.finishDay<=today).map(r=>r.finishDay))].sort((a,b)=>a-b);
+ let previous=null,length=0,record=0;for(const day of days){length=previous===day-1?length+1:1;record=Math.max(record,length);previous=day}
+ return {active:previous>=today-1?length:0,record,today:previous===today};
+}
+function flame(){const uid='flame'+artSerial++;return `<svg viewBox="0 0 50 56" class="flame" aria-hidden="true"><defs><linearGradient id="${uid}" x2=".65" y2="1"><stop stop-color="#ffda70"/><stop offset=".58" stop-color="#f7993b"/><stop offset="1" stop-color="#ce542d"/></linearGradient></defs><ellipse cx="25" cy="51" rx="13" ry="3" fill="#754317" opacity=".19"/><path d="M24 3c4 10 1 13 7 18 3-2 5-6 4-10 10 10 15 26 6 35-8 9-24 9-32-1C0 32 11 23 15 14c0 5 1 8 3 9 4-7 7-13 6-20Z" fill="url(#${uid})" stroke="#925020" stroke-width="1.3"/><path d="M24 27c2 6 1 8 5 10l3-5c6 9 3 16-6 17-9 0-13-7-9-13l3 2z" fill="#ffdf84"/></svg>`}
+function streakBadge(){if(profile.prefs.hideStreak)return '';const s=streakInfo();if(!s.active)return '';return `<span class="streak-badge">${flame()} ${daysText(s.active)} подряд${s.today?'':' · сегодня ещё не занимались'}</span>`}
+function streakResult(first){if(profile.prefs.hideStreak)return '';const s=streakInfo();return `<div role="status" class="streak-result ${first?'first-flame':'again-flame'}">${flame()}<span>${first?'Сегодня вы позанимались':'Сегодня уже зачтено'}<strong>${s.active===1?'Первый день занятий':daysText(s.active)+' подряд'}</strong></span></div>`}
+
+function namePage(first=false){
+ view(`<article class="panel welcome"><small>Личный профиль · на этом устройстве</small><h1>Как к вам обращаться?</h1><p>Будем использовать это имя в приветствии. Можно оставить поле пустым.</p><label class="field">Имя или псевдоним<input id="personal-name" maxlength="40" autocomplete="off" value="${html(profile.name)}"></label><div class="toolbar">${btn(first?'Продолжить':'Сохранить',`saveName(${first})`)}${first?light('Пропустить','saveName(true,true)'):light('Отмена','profilePage()')}</div></article>`);
+}
+function saveName(first,skip=false){profile.name=skip?'':$('#personal-name').value.trim().slice(0,40);profile.welcome='done';if(!save()){alert('Имя не удалось сохранить. Попробуйте ещё раз.');return}first?today():profilePage()}
+function favoriteButton(idx){const on=profile.favorites.includes(idx);return `<button class="favorite-toggle" aria-label="${on?'Убрать из избранного':'В избранное'}: ${tasks[idx][0]}" aria-pressed="${on}" onclick="toggleFavorite(${idx},this)"><span aria-hidden="true">${on?'♥':'♡'}</span> ${on?'В избранном':'В избранное'}</button>`}
+function toggleFavorite(idx,button){const previous=profile.favorites;profile.favorites=previous.includes(idx)?previous.filter(i=>i!==idx):[...previous,idx];if(!save()){profile.favorites=previous;return alert('Изменение не сохранено.')}if(screen===6)profilePage();else{const parent=button.parentNode;button.outerHTML=favoriteButton(idx);parent.querySelector('.favorite-toggle').focus()}}
+function favoriteCards(){return profile.favorites.length?profile.favorites.map(idx=>`<div class="favorite-entry">${icon(idx)}<div><b>${tasks[idx][0]}</b><small>${chapterOf(idx,nextChapter(idx,profile.hand))[0]}</small></div>${allowed(idx)?light('Продолжить',`setup([${idx}])`):'<small>Игра отключена в настройках</small>'}${favoriteButton(idx)}</div>`).join(''):'<p>Отметьте сердцем игру в каталоге. Здесь можно будет продолжить её сюжет.</p>'+light('Выбрать игру','gamesPage()')}
+
+function observationKey(r){
+ if(!completedRow(r)||r.pauses||!r.attempts?.length||!r.device||!r.engine)return null;
+ const a=r.attempts,first=a[0];if(!first.input||!first.width||!first.height||!a.every(t=>t.input===first.input&&t.width===first.width&&t.height===first.height))return null;
+ // Compare target layouts, not where the user's finger happened to land. Retries may repeat a layout.
+ const layouts=[...new Set(a.map(t=>JSON.stringify([t.route||[],t.aim||null,t.tolerance??null])))];
+ if(!a.some(t=>t.aim||t.route?.length))return null;
+ return JSON.stringify([rowKey(r),layouts]);
+}
+function weeklyFinding(rows){
+ const earlier=new Map();let pair=null;
+ for(const row of rows.slice().sort((a,b)=>(a.finishedAt||a.time)-(b.finishedAt||b.time))){const key=observationKey(row);if(!key)continue;const prev=earlier.get(key);if(prev&&(prev.finishedAt||prev.time)<(row.finishedAt||row.time))pair=[prev,row];earlier.set(key,row)}
+ if(pair){const [a,b]=pair;return `<small>Было → стало</small><h2>${tasks[b.idx][0]}</h2><p>${storyOf(b)?storyOf(b)[0]+' · ':''}${hands[b.hand]} рука · ${levels[b.level]}</p><div class="progress-result"><div><small>Было · ${date(a.time)}</small><strong>${a.done} из ${total(a)}</strong></div><div><small>Стало · ${date(b.time)}</small><strong>${b.done} из ${total(b)}</strong></div></div><p>Успешные попытки в одинаковых условиях.</p>`}
+ const latest=rows.filter(completedRow).sort((a,b)=>(b.finishedAt||b.time)-(a.finishedAt||a.time))[0];return latest?`<small>Последнее завершение</small><h2>${tasks[latest.idx][0]}</h2><p>${storyOf(latest)?'Пройден сюжет «'+storyOf(latest)[0]+'».':latest.idx<31?'Разминка выполнена.':'Игра завершена.'} Для сравнения пока нет двух сопоставимых записей.</p>`:'<h2>Ваш первый результат</h2><p>После первого завершённого задания здесь появится итог.</p>';
+}
+function progressPage(){
+ awardMilestone('progress');const now=Date.now(),d=dayNumber(now),monday=d-(new Date(now).getDay()+6)%7,rows=profile.rows.filter(trainingRow);
+ const active=rows.filter(r=>total(r)||r.ms>0||r.sec>0),week=active.filter(r=>rowDay(r)>=monday&&rowDay(r)<=d);
+ const count=new Set(week.map(rowDay)).size,games=week.filter(r=>completedRow(r)&&gameIds.includes(r.idx)).length;
+ const cells=Array.from({length:7},(_,i)=>{const day=monday+i,t=addDays(now,day-d),used=week.some(r=>rowDay(r)===day),future=day>d;return `<button class="week-day ${used?'visited':''}" ${future?'disabled':''} ${day===d?'aria-current="date"':''} aria-label="${date(t)}: ${future?'будущий день':used?'есть занятия':'нет занятий'}" onclick="activityDay(${day})"><small>${weekdays[(i+1)%7]}</small><b>${new Date(t).getDate()}</b><span>${used?'✓':future?'':'·'}</span></button>`}).join('');
+ view(`<h1>Мой прогресс</h1><article class="week-card"><small>С понедельника по воскресенье</small><h2>Моя неделя</h2><p>${count?'Вы занимались '+daysText(count)+' и завершили '+games+' '+plural(games,'игру','игры','игр')+'.':'На этой неделе пока нет занятий.'}</p><div class="week-days">${cells}</div></article><article class="week-finding">${weeklyFinding(rows)}</article><div class="toolbar">${btn('Итоги сегодня',`activityDay(${d})`)}${light('Подробный анализ','analysisPage()')}</div>`,4);
 }
 
 installPictures();boot();openLinkedGame();</script></body></html>
