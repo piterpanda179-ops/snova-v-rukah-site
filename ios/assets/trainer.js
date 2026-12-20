@@ -526,7 +526,9 @@ function finish(early,cause=''){
   rememberChapter(run,!early);const persisted=upsert();
   if(cause==='Пропущено'&&session.steps){position=nextPlanIndex(queue);return position<0?endSession(false):planStep()}
   if(cause==='Пропущено'&&position+1<queue.length){session.skipped=true;position++;return planStep()}
-  view(`<div class="panel"><article class="center">${icon(run.idx)}<h1>${early?'Игра остановлена':tasks[run.idx][0]+' — готово!'}</h1><p>${html(cause)}</p><div class="results">${run.done} / ${total(run)} · ${dur(run.sec)}</div>${btn(queue.length>position+1&&!early?'Далее →':'К итогам →','afterGame()')}${!early?light('Завершить занятие','endSession(false)'):''}</article></div>`);
+  const moreGames=!early&&(session.steps?nextPlanIndex(queue)>=0&&session.activeMs<session.budgetMs:position+1<queue.length);
+  const feedback=early?({Пропущено:'Задание пропущено.',Досрочно:'Вы завершили игру раньше.', 'Лимит времени':'Время занятия закончилось.'}[cause]||'Игра завершена раньше.'):attemptFeedback(run.done,run.miss);
+  view(`<div class="panel"><article class="center result-screen">${icon(run.idx)}<h1>${early?'Игра остановлена':tasks[run.idx][0]+' — готово!'}</h1><div class="results"><p>${feedback}</p></div>${btn(moreGames?'Далее →':'К итогам →','afterGame()')}${moreGames?light('Завершить занятие','endSession(false)'):''}</article></div>`);
   if(!persisted){view(`<article class="panel"><h1>Результат не сохранён</h1><p>Проверьте свободное место и закройте другие вкладки с тренажёром.</p>${btn('Повторить сохранение','retryResult()')}${light('Открыть сохранённую историю','load();backHome()')}</article>`);return}
   if(!early&&run.done)$('.results').insertAdjacentHTML('beforebegin',streakResult(first));
 }
@@ -544,11 +546,16 @@ function afterGame(){
 function endSession(completed){
   if(session.steps)completed=nextPlanIndex(session.steps)<0&&!session.painStop;
  session.state=completed&&!session.skipped?'Завершено':'Прервано';save();
-  const detail=assessment?`<p>Выполнено замеров: ${assessmentDraft.items.length} из ${queue.length}. Пропуски не считаются ошибками.</p>`:sessionSummary(profile.rows.filter(r=>r.sid===sid));
-  view(`<article class="center panel"><h1>${assessment?'Итоги тестирования':'Итоги занятия'}</h1>${detail}${session.painStop?'<p class="warn">Занятие остановлено из-за боли. Автоматическое усложнение приостановлено.</p>':''}${wellnessFields('После занятия')}${btn('Сохранить и выйти','closeSession()')}</article>`);
-  if(session.kind==='plan')$('section h1').insertAdjacentHTML('afterend',dailyTotals(profile.sessions.filter(s=>s.hand===session.hand&&dayKey(s.time)===dayKey(session.time)),profile.rows));
-  if(session.kind==='free'&&completed&&run?.chapter!=null){const n=nextChapter(run.idx,run.hand);$('section article').insertAdjacentHTML('beforeend',light(`Далее: ${chapterOf(run.idx,n)[0]}`,`closeSession();setup([${run.idx}])`))}
+  const rows=profile.rows.filter(r=>r.sid===sid);
+  let detail;
+  if(session.painStop)detail='<p class="warn">Занятие остановлено из-за боли. Сейчас можно отдохнуть.</p>';
+  else if(assessment)detail=`<p>Выполнено замеров: ${assessmentDraft.items.length} из ${queue.length}. Пропуски не считаются ошибками.</p>`;
+  else detail=sessionSummary(rows);
+  const next=session.kind==='free'&&completed&&!session.painStop&&run?.chapter!=null;
+  const actions=next?btn(`Далее: ${chapterOf(run.idx,nextChapter(run.idx,run.hand))[0]}`,`continueAfterSummary(${run.idx})`)+light('Сохранить и выйти','closeSession()'):btn('Сохранить и выйти','closeSession()');
+  view(`<article class="center panel result-screen"><h1>${assessment?'Итоги тестирования':'Итоги занятия'}</h1>${detail}${wellnessFields('После занятия')}${actions}</article>`);
 }
+function continueAfterSummary(idx){const pain=wellness().pain;closeSession();if(pain<=0&&saved)setup([idx])}
 function closeSession(){
   session.post=wellness();
   if(session.post.pain>0)session.painDay=dayNumber(Date.now());
@@ -1674,10 +1681,24 @@ function motionSummary(r){
  const part=list=>`точность ${val(trialRate(list),'%')}, ошибок ${list.filter(t=>!t.ok).length}, скорость ${val(mean(list.map(t=>t.speed).filter(Number.isFinite)),' px/с')}, остановки ${val(mean(list.map(t=>t.still).filter(Number.isFinite)),' мс')}`;
  return `<div class="strip"><b>${tasks[r.idx][0]}</b><p>${[['Начало действия','latency',' мс'],['Разброс скорости внутри жеста','variation','%'],['Путь относительно образца','efficiency','%'],['Резкие повороты','turns',''],['Покрытие','coverage','%'],['Средняя скорость','speed',' px/с']].map(([name,k,u])=>v(k).length?`${name}: ${val(mean(v(k)),u)}`:'').filter(Boolean).join(' · ')}</p>${a.some(t=>t.lost!=null)?`<p>Прерывания контакта и ранние отрывы: ${a.filter(t=>t.lost).length}. Разброс длительности: ${val(spread(v('ms')),' мс')}.</p>`:''}${n?`<p>Начало: ${part(a.slice(0,n))}.<br>Конец: ${part(a.slice(-n))}.</p>`:''}</div>`;
 }
-function sessionSummary(rows){return metrics(rows)+rows.map(r=>{
- const prev=profile.rows.find(b=>b.sid!==r.sid&&b.time<r.time&&!b.early&&rowKey(b)===rowKey(r));
- return motionSummary(r)+(prev&&!r.early?`<p>Промахи и ошибки в этой игре: ${prev.miss} (${date(prev.time)}) → ${r.miss} сегодня.</p>`:'');
-}).join('')}
+// Describe recorded attempts, not a clinical norm. A skip or a break isn't a failed attempt.
+function attemptFeedback(done,miss){
+ if(!done&&!miss)return 'Пока нет попыток для оценки.';
+ if(!miss)return done===1?'Получилось с первой попытки.':'Все попытки удались.';
+ if(!done)return 'Пока ни одна попытка не удалась.';
+ if(done>miss)return 'Хорошо получилось: большинство попыток удались.';
+ return done===1?'Получилось, хотя не сразу.':'Часть попыток удалась, часть потребовала повтора.';
+}
+function sessionSummary(rows){
+ const plannedGames=session.kind==='plan'&&Array.isArray(session.lineup);
+ const counted=plannedGames?rows.filter(r=>gameIds.includes(r.idx)):rows;
+ const finished=counted.filter(r=>!r.early&&r.done>0).length;
+ const expected=plannedGames?session.lineup.length:session.planned;
+ const feedback=sum(counted,total)===0&&rows.some(r=>r.phase==='Разминка'&&!r.early&&r.done>0)
+  ?'Разминка выполнена. В играх пока нет записанных попыток.'
+  :attemptFeedback(sum(counted,r=>r.done),sum(counted,r=>r.miss));
+ return `<div class="results"><p>${feedback}</p></div><p>${plannedGames?'Игры завершены':'Завершено заданий'}: ${finished}${expected!=null?' из '+expected:''}.</p>`;
+}
 for(const [name,key,u] of [['Неравномерность скорости','variation','%'],['Резкие повороты','turns',''],['Остановки','stops',''],['Эффективность пути','efficiency','%'],['От появления до касания','latency',' мс']])plots.push([name,u,rs=>mean(values(rs,key))]);
 function weekPage(){
  const periods=[0,7].map(k=>profile.rows.filter(r=>{let d=dayGap(Date.now(),r.time);return d>=k&&d<k+7}));
@@ -1848,7 +1869,8 @@ function activityCalendar(shift=0){
 }
 function activityDay(d){
   const rows=profile.rows.filter(r=>rowDay(r)===d),ids=new Set(rows.map(r=>r.sid)),sessions=profile.sessions.filter(s=>(s.dateId??dayNumber(s.time))===d||ids.has(s.id)),earned=Object.entries(profile.awardDates).filter(([,time])=>dayNumber(time)===d);
- view(`<h1>${date(addDays(Date.now(),d-dayNumber(Date.now())))}</h1>${sessions.length||rows.length?`<article><h2>Занятия</h2>${sessions.map(s=>`<p>${s.kind==='test'?'Контрольный тест':s.kind==='plan'?'По программе':'Свободное занятие'} · ${outcome(s)}${s.painStop?' · остановка при боли':''}. До: боль ${val(s.pre?.pain>=0?s.pre.pain:null)}, усталость ${val(s.pre?.fatigue>=0?s.pre.fatigue:null)}. После: боль ${val(s.post?.pain>=0?s.post.pain:null)}, усталость ${val(s.post?.fatigue>=0?s.post.fatigue:null)}.</p>`).join('')}${metrics(rows)}${rows.map(r=>`<p>${tasks[r.idx][0]} · ${r.done}/${total(r)} · ${dur(r.sec||0)}${r.cause?' · '+html(r.cause):''}</p>`).join('')}</article>`:'<p>За эту дату занятий не записано.</p>'}${earned.length?`<article><h2>Достижения</h2>${earned.map(([id])=>`<p>${awardTitle(isNaN(+id)?id:+id)}</p>`).join('')}</article>`:''}<div class="toolbar">${light('К календарю','activityCalendar()')}${light('К прогрессу','progressPage()')}</div>`,4);
+  const dayResult=rows.length?`<p>${attemptFeedback(sum(rows,r=>r.done),sum(rows,r=>r.miss))} Время занятий: ${dur(sum(rows,r=>r.sec||0))}.</p>`:'';
+  view(`<h1>${date(addDays(Date.now(),d-dayNumber(Date.now())))}</h1>${sessions.length||rows.length?`<article><h2>Занятия</h2>${sessions.map(s=>`<p>${s.kind==='test'?'Контрольный тест':s.kind==='plan'?'По программе':'Свободное занятие'} · ${outcome(s)}${s.painStop?' · остановка при боли':''}. До: боль ${val(s.pre?.pain>=0?s.pre.pain:null)}, усталость ${val(s.pre?.fatigue>=0?s.pre.fatigue:null)}. После: боль ${val(s.post?.pain>=0?s.post.pain:null)}, усталость ${val(s.post?.fatigue>=0?s.post.fatigue:null)}.</p>`).join('')}${dayResult}</article>`:'<p>За эту дату занятий не записано.</p>'}${earned.length?`<article><h2>Достижения</h2>${earned.map(([id])=>`<p>${awardTitle(isNaN(+id)?id:+id)}</p>`).join('')}</article>`:''}<div class="toolbar">${light('К календарю','activityCalendar()')}${light('К прогрессу','progressPage()')}</div>`,4);
    const freeIds=new Set(sessions.filter(s=>s.kind==='free').map(s=>s.id));
    const groups=[['Разминка и завершение',rows.filter(r=>r.idx<31)],['Свободные игры',rows.filter(r=>gameIds.includes(r.idx)&&freeIds.has(r.sid))]];
    $('section h1').insertAdjacentHTML('afterend',dailyTotals(sessions,rows)+groups.filter(([,rs])=>rs.length).map(([label,rs])=>`<article><h2>${label}</h2><p>${rs.map(r=>tasks[r.idx][0]).join(', ')} · ${dur(sum(rs,r=>r.sec||0))}</p></article>`).join(''));
